@@ -11,7 +11,9 @@ import { BACK_MUSCLES, FRONT_MUSCLES } from 'body-muscles'
 export const HEVY_REGIONS: Record<string, readonly string[]> = {
   abdominals: ['abs-', 'obliques-', 'serratus-anterior-'],
   abductors: ['gluteus-medius-'],
-  adductors: ['adductors-'],
+  // The package's hip-flexor shapes sit in the groin, where the adductors attach:
+  // Hevy has no hip flexor group, and they read as inner thigh on the figure.
+  adductors: ['adductors-', 'hip-flexor-'],
   biceps: ['biceps-'],
   calves: ['calves-'],
   chest: ['chest-'],

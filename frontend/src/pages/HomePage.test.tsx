@@ -80,14 +80,20 @@ describe('body map page', () => {
     expect(router.state.location.search).toBe('?muscle=chest')
   })
 
-  it('has a four-item legend', async () => {
+  it('has a five-item legend', async () => {
     setup()
     const legend = await screen.findByRole('list', { name: 'Legend' })
     expect(
       within(legend)
         .getAllByRole('listitem')
         .map((li) => li.textContent),
-    ).toEqual(['Progressing', 'Not progressing', 'Declining', 'Not trained in 3+ weeks'])
+    ).toEqual([
+      'Progressing',
+      'Not progressing',
+      'Declining',
+      'Trained, no verdict yet',
+      'Not trained in 3+ weeks',
+    ])
   })
 
   it('explains when the data is not available', async () => {

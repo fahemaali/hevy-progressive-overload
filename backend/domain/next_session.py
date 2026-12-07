@@ -247,12 +247,11 @@ def latest_range(p: ExerciseProgress) -> RangeProgress:
 
 def repeat_of(mode: TrackingMode, session: SessionSummary) -> Target:
     """A target that repeats what a session did."""
-    sets = len(session.working_reps) or 1
     if mode is TrackingMode.REPS:
-        return Target(reps=int(session.score), sets=sets)
+        return Target(reps=int(session.score))
     if mode is TrackingMode.DURATION:
         return Target(duration_seconds=int(session.score))
-    return Target(session.working_weight_kg, min(session.working_reps), sets=sets)
+    return Target(session.working_weight_kg, min(session.working_reps))
 
 
 def _options(

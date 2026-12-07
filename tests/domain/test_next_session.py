@@ -206,7 +206,7 @@ def test_after_three_weeks_away_the_target_is_last_time() -> None:
 def test_the_target_is_in_the_range_most_sets_were_in_last_time() -> None:
     mixed = ("HAM", (lift(15.5, 12), lift(13.5, 15), lift(13.5, 15)))
     s = plan([session(0, mixed, "CHEST", "LATS"), session(2, *B_DAY)], today_day=4)
-    assert s.muscles[0].options[0].target == Target(13.5, 16, sets=2)
+    assert s.muscles[0].options[0].target == Target(13.5, 16, sets=3)
 
 
 # --- Extras and time -----------------------------------------------------------------------
@@ -249,7 +249,7 @@ def test_mobility_comes_from_the_same_halfs_days() -> None:
     workouts = [session(0, *A_DAY, ("TKE", reps)), session(2, *B_DAY, ("BAND", reps))]
     s = plan(workouts, today_day=4)
     assert [o.exercise.template.id for o in s.mobility] == ["TKE"]
-    assert s.mobility[0].target == Target(reps=21, sets=1)
+    assert s.mobility[0].target == Target(reps=21, sets=3)
 
 
 # --- Corrections ---------------------------------------------------------------------------

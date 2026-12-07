@@ -42,6 +42,12 @@ describe('body map regions', () => {
     }
   })
 
+  it('counts the groin as adductors', () => {
+    const groupOf = (id: string) => REGIONS.front.find((r) => r.id === id)?.group
+    expect(groupOf('hip-flexor-left')).toBe('adductors')
+    expect(groupOf('hip-flexor-right')).toBe('adductors')
+  })
+
   it('separates lats from upper back, and traps from both', () => {
     const groupOf = (id: string) => REGIONS.back.find((r) => r.id === id)?.group
     expect(groupOf('lats-mid-left')).toBe('lats')

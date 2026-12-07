@@ -60,6 +60,12 @@ def test_top_of_range_twice_in_a_row_adds_weight() -> None:
     assert plan.then == target(52.5, 9)
 
 
+def test_always_plans_three_sets_whatever_was_done_last_time() -> None:
+    # Two sets at the top weight (a pyramid) or four sets: the plan still asks for 3.
+    assert plan_after(sets(50, 10, 10)).today.sets == 3
+    assert plan_after(sets(50, 10, 10, 10, 10)).today.sets == 3
+
+
 def test_all_working_sets_must_reach_the_top() -> None:
     plan = plan_after(sets(50, 12, 12, 12), sets(50, 12, 12, 11))
     assert plan.step is PlanStep.BUILDING
@@ -74,12 +80,12 @@ def test_confirmation_must_be_at_the_same_weight() -> None:
 def test_light_range_works_between_15_and_20() -> None:
     plan = plan_after(sets(20, 20, 20), sets(20, 21, 20))
     assert plan.step is PlanStep.ADD_WEIGHT
-    assert plan.today == target(22.5, 15, n_sets=2)
+    assert plan.today == target(22.5, 15)
 
 
 def test_increment_follows_equipment() -> None:
     plan = plan_after(sets(20, 12), sets(20, 12), t=template(equipment="dumbbell"))
-    assert plan.today == target(22, 8, n_sets=1)
+    assert plan.today == target(22, 8)
 
 
 # --- The climb to the next weight ------------------------------------------------------
@@ -106,7 +112,7 @@ def test_climb_from_a_new_weight_runs_to_the_one_after() -> None:
 
 def test_climb_without_a_weight_to_add_is_two_steps() -> None:
     reps = plan_after(sets(None, 12, 10), t=template(type_="reps_only"))
-    assert reps.climb == (Target(reps=13, sets=2), Target(reps=14, sets=2))
+    assert reps.climb == (Target(reps=13, sets=3), Target(reps=14, sets=3))
 
 
 def test_climb_is_capped_when_reps_can_only_go_up() -> None:
@@ -164,7 +170,7 @@ def test_assisted_removes_assistance_after_confirming() -> None:
     assisted = template(type_="bodyweight_assisted", equipment="machine")
     plan = plan_after(sets(25, 12, 12), sets(25, 12, 12), t=assisted)
     assert plan.step is PlanStep.ADD_WEIGHT
-    assert plan.today == target(20, 8, n_sets=2)  # less assistance is harder
+    assert plan.today == target(20, 8)  # less assistance is harder
 
 
 def test_assisted_step_back_adds_assistance() -> None:
@@ -178,13 +184,13 @@ def test_unassisted_keeps_adding_reps() -> None:
     assisted = template(type_="bodyweight_assisted")
     plan = plan_after(sets(0, 12), sets(0, 12), t=assisted)
     assert plan.step is PlanStep.BUILDING
-    assert plan.today == target(0, 13, n_sets=1)
+    assert plan.today == target(0, 13)
 
 
 def test_reps_only_and_duration() -> None:
     reps = plan_after(sets(None, 12, 10), t=template(type_="reps_only"))
-    assert reps.today == Target(reps=13, sets=2)
-    assert reps.then == Target(reps=14, sets=2)
+    assert reps.today == Target(reps=13, sets=3)
+    assert reps.then == Target(reps=14, sets=3)
 
     plank = plan_after((hold(60),), t=template(type_="duration"))
     assert (plank.today.duration_seconds, plank.then.duration_seconds) == (65, 70)
@@ -203,8 +209,8 @@ def test_falling_short_holds_the_target_instead_of_lowering_it() -> None:
     # 45 kg × 4, so the plan asked for 45 × 5; then a lighter session at 35 kg.
     plan = plan_after(sets(45, 4), sets(35, 8, 12), t=template(equipment="barbell"))
     assert plan.step is PlanStep.CATCH_UP
-    assert plan.today == target(45, 5, n_sets=2)  # back on track, not down to 35
-    assert plan.then == target(45, 6, n_sets=2)
+    assert plan.today == target(45, 5)  # back on track, not down to 35
+    assert plan.then == target(45, 6)
 
 
 def test_fewer_reps_at_the_same_weight_also_holds_the_target() -> None:
@@ -223,7 +229,7 @@ def test_assisted_more_assistance_holds_the_target() -> None:
     assisted = template(type_="bodyweight_assisted", equipment="machine")
     plan = plan_after(sets(25, 8), sets(30, 8), t=assisted)  # target was 25 × 9
     assert plan.step is PlanStep.CATCH_UP
-    assert plan.today == target(25, 9, n_sets=1)
+    assert plan.today == target(25, 9)
 
 
 @pytest.mark.parametrize(
@@ -259,7 +265,7 @@ def test_three_misses_of_the_same_target_step_back_from_it() -> None:
     assert plan.step is PlanStep.STALLED
     assert plan.today.weight_kg == 29  # about 10% under 34, in one 5 kg step
     assert plan.today.reps == 8  # back to the bottom of the range
-    assert plan.then == target(29, 9, n_sets=2)
+    assert plan.then == target(29, 9)
 
 
 def test_two_misses_still_hold_the_target() -> None:

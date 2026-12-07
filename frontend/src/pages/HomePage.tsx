@@ -69,6 +69,10 @@ function Legend() {
         </li>
       ))}
       <li>
+        <span className={styles.swatch} style={{ background: 'var(--map-trained)' }} />
+        Trained, no verdict yet
+      </li>
+      <li>
         <span className={`${styles.swatch} ${styles.stripes}`} />
         Not trained in 3+ weeks
       </li>

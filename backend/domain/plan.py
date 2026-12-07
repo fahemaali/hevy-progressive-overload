@@ -112,12 +112,12 @@ def next_target(
         lighter = _step_back_weight(mode, template, held.weight_kg)
         # Restart the climb the same way as the other stall rule.
         reps = min(max(min(last.working_reps), bottom), top)
-        return PlanStep.STALLED, Target(lighter, reps, sets=len(last.working_reps))
+        return PlanStep.STALLED, Target(lighter, reps)
 
     step, target = _from_last_session(template, mode, results)
     previous = results[-1].target
     if previous is not None and step is not PlanStep.STALLED and is_easier(mode, target, previous):
-        return PlanStep.CATCH_UP, replace(previous, sets=target.sets)
+        return PlanStep.CATCH_UP, previous
     return step, target
 
 
@@ -153,7 +153,7 @@ def _from_last_session(
     last = results[-1].session
 
     if mode is TrackingMode.REPS:
-        return PlanStep.BUILDING, Target(reps=int(last.score) + 1, sets=len(last.working_reps))
+        return PlanStep.BUILDING, Target(reps=int(last.score) + 1)
     if mode is TrackingMode.DURATION:
         return PlanStep.BUILDING, Target(duration_seconds=int(last.score) + DURATION_STEP_SECONDS)
 
@@ -161,23 +161,22 @@ def _from_last_session(
     bottom, top = PLAN_REPS[last.rep_range]
     weight = last.working_weight_kg
     lowest_reps = min(last.working_reps)
-    sets = len(last.working_reps)
     harder = _harder_weight(mode, template, weight)
 
     if lowest_reps >= top:
         if harder is None:
             # Already unassisted: the only way forward is more reps.
-            return PlanStep.BUILDING, Target(weight, lowest_reps + 1, sets=sets)
+            return PlanStep.BUILDING, Target(weight, lowest_reps + 1)
         if _hit_top_before(results, weight, top):
-            return PlanStep.ADD_WEIGHT, Target(harder, bottom, sets=sets)
-        return PlanStep.CONFIRM, Target(weight, top, sets=sets)
+            return PlanStep.ADD_WEIGHT, Target(harder, bottom)
+        return PlanStep.CONFIRM, Target(weight, top)
 
     if _stalled(results, weight, mode):
         lighter = _step_back_weight(mode, template, weight)
         reps = min(max(lowest_reps, bottom), top)
-        return PlanStep.STALLED, Target(lighter, reps, sets=sets)
+        return PlanStep.STALLED, Target(lighter, reps)
 
-    return PlanStep.BUILDING, Target(weight, lowest_reps + 1, sets=sets)
+    return PlanStep.BUILDING, Target(weight, lowest_reps + 1)
 
 
 def _hit_top_before(results: list[SessionResult], weight: float, top: int) -> bool:

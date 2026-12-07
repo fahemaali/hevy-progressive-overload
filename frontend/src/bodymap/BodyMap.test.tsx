@@ -23,17 +23,24 @@ describe('BodyMap', () => {
     expect(container.querySelector('#stale-progressing')).not.toBeNull()
   })
 
-  it.each(['no_status', 'indirect_only', 'never_trained'] as const)(
-    'leaves muscles without a progress status in the figure colour (%s)',
+  it.each(['no_status', 'indirect_only'] as const)(
+    'tints muscles trained without a verdict pale green, never striped (%s)',
     (state) => {
       const { container } = render(
         <BodyMap muscles={[muscle('calves', state, true)]} onSelect={vi.fn()} />,
       )
       const fills = fillsOf(container, /^Calves/)
       expect(fills.length).toBeGreaterThan(0)
-      expect(new Set(fills)).toEqual(new Set(['var(--map-figure)']))
+      expect(new Set(fills)).toEqual(new Set(['var(--map-trained)']))
     },
   )
+
+  it('leaves untrained muscles in the figure colour', () => {
+    const { container } = render(
+      <BodyMap muscles={[muscle('calves', 'never_trained')]} onSelect={vi.fn()} />,
+    )
+    expect(new Set(fillsOf(container, /^Calves/))).toEqual(new Set(['var(--map-figure)']))
+  })
 
   it('defines each stripe pattern once on the page', () => {
     const { container } = render(<BodyMap muscles={[]} onSelect={vi.fn()} />)
