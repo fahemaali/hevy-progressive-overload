@@ -3,9 +3,12 @@ The plan: double progression with 2-for-2 confirmation (see REQUIREMENTS.md).
 
 Same weight, one more rep each session, up to the top of the rep range. Reach the
 top on all working sets twice in a row, then add weight and drop to the bottom
-of the range. Fall short of a target: the plan holds it rather than lowering itself.
+of the range (once is enough when climbing back below a weight lifted before).
+Fall short of a target: the plan holds it rather than lowering itself, unless two
+sessions in a row at one lighter weight show you've chosen it (e.g. back after a
+break): then the plan starts again from there.
 Stalled (three sessions at one weight without beating the session before, or three
-misses of the same target): step back about 10% and rebuild (the one planned drop).
+misses of the same target): step back about 10% and rebuild.
 """
 
 from dataclasses import dataclass, replace
@@ -100,8 +103,13 @@ def next_target(
 
     The plan never lowers itself because a session fell short: if the target worked
     out from the last session is easier than the one that session was set, the plan
-    holds that target instead. The only planned drop is a deliberate stall step-back.
+    holds that target instead. The planned drops are a deliberate stall step-back, and
+    following you down to a lighter weight you've done twice in a row.
     """
+    if _rebased(mode, results):
+        # You've moved to a lighter weight on purpose: plan from where you are now.
+        return _from_last_session(template, mode, results)
+
     if mode in (TrackingMode.LOAD, TrackingMode.ASSISTED) and _missing_same_target(results):
         # Chasing one target and missing it, session after session (e.g. after a run of
         # lighter days): step back from that target and rebuild, instead of holding it.
@@ -119,6 +127,38 @@ def next_target(
     if previous is not None and step is not PlanStep.STALLED and is_easier(mode, target, previous):
         return PlanStep.CATCH_UP, previous
     return step, target
+
+
+def _rebased(mode: TrackingMode, results: list[SessionResult]) -> bool:
+    """The last two sessions were both at one working weight, lighter than the target
+    each was set (more assistance, for assisted exercises): a weight you've chosen,
+    such as after a break, rather than a bad day."""
+    if mode not in (TrackingMode.LOAD, TrackingMode.ASSISTED) or len(results) < 2:
+        return False
+    weight = results[-1].session.working_weight_kg
+    if weight is None:
+        return False
+    for r in results[-2:]:
+        wanted = r.target.weight_kg if r.target else None
+        if r.session.working_weight_kg != weight or wanted is None:
+            return False
+        if not _lighter(mode, weight, wanted):
+            return False
+    return True
+
+
+def _lighter(mode: TrackingMode, weight: float, than: float) -> bool:
+    """Is `weight` easier than `than`? (Less weight, or more assistance.)"""
+    return weight > than if mode is TrackingMode.ASSISTED else weight < than
+
+
+def _climbing_back(mode: TrackingMode, results: list[SessionResult], weight: float) -> bool:
+    """A harder working weight was done before in this range."""
+    return any(
+        r.session.working_weight_kg is not None
+        and _lighter(mode, weight, r.session.working_weight_kg)
+        for r in results
+    )
 
 
 def _missing_same_target(results: list[SessionResult]) -> bool:
@@ -167,7 +207,8 @@ def _from_last_session(
         if harder is None:
             # Already unassisted: the only way forward is more reps.
             return PlanStep.BUILDING, Target(weight, lowest_reps + 1)
-        if _hit_top_before(results, weight, top):
+        # Climbing back to a weight you've lifted before, one session at the top is enough.
+        if _hit_top_before(results, weight, top) or _climbing_back(mode, results, weight):
             return PlanStep.ADD_WEIGHT, Target(harder, bottom)
         return PlanStep.CONFIRM, Target(weight, top)
 

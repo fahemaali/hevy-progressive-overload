@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { BACK_MUSCLES, FRONT_MUSCLES } from 'body-muscles'
-import { HEVY_REGIONS, REGIONS } from './regions'
+import { HEVY_REGIONS, REGIONS, splitShin } from './regions'
 
 // Must match BODY_MUSCLES in backend/api/responses.py.
 const BODY_MUSCLES = [
@@ -40,6 +40,18 @@ describe('body map regions', () => {
       )
       expect(owners.length, id).toBeLessThanOrEqual(1)
     }
+  })
+
+  it('splits the inner half of each shin off as calves, seen from the front', () => {
+    const front = (id: string) => REGIONS.front.find((r) => r.id === id)
+    expect(front('calves-front-left')?.group).toBe('calves')
+    expect(front('calves-front-right')?.group).toBe('calves')
+    expect(front('tibialis-anterior-left')?.group).toBeNull()
+  })
+
+  it('keeps the outer half of the shin where it was drawn', () => {
+    const [, outer] = splitShin({ id: 'tibialis-anterior-x', path: 'm 10,20 1,1 z m 2,3 4,5 z' })
+    expect(outer).toEqual({ id: 'tibialis-anterior-x', path: 'm 12,23 4,5 z' })
   })
 
   it('counts the groin as adductors', () => {

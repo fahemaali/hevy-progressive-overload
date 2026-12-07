@@ -84,11 +84,17 @@ For each exercise and rep range, the next target comes from the latest sessions:
 2. **Confirm:** reached the top of the range on all working sets once → repeat it, so one good day
    doesn't push the weight up too early.
 3. **Add weight:** reached the top on all working sets **two sessions in a row** → add one
-   increment and drop to the bottom of the range.
+   increment and drop to the bottom of the range. When climbing back to a weight you've lifted
+   before in this range (e.g. after a break), **once** at the top is enough.
 4. **Falling short:** if a session misses its target (lighter, or fewer reps), the plan holds
    that target rather than lowering itself. *"Back on track: 45 kg × 5"*. The plan only ever
-   goes up or stays level, apart from a deliberate stall step-back.
-5. **Stalled**, either way:
+   goes up or stays level, apart from a deliberate stall step-back and a chosen lighter weight.
+5. **A chosen lighter weight:** two sessions in a row at the **same** weight, both lighter than
+   the target they were set (more assistance, for assisted exercises), show you've picked that
+   weight on purpose, typically after a break. The plan then starts again from the latest of
+   them, as in rule 1 (e.g. 58.5 × 10, 58.5 × 11 → 58.5 × 12, instead of holding 67.5 × 10).
+   A single lighter session is still just a bad day, and is held as in rule 4.
+6. **Stalled**, either way:
    - 3 sessions in a row at the same weight, none better than the session before it (no
      higher score, no extra total reps), or
    - 3 misses in a row of the **same** target (e.g. a held target after a run of lighter days),

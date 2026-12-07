@@ -73,9 +73,10 @@ flowchart LR
   the next weight; on a phone the chart scrolls sideways with the axis pinned.
 - **Rep ranges are tracked separately** (Hypertrophy ≤12, Endurance 13+). Epley inflates high-rep
   sets, so a light, high-rep day compared with a heavy one would show false progress.
-- **The plan never lowers itself after a bad day.** Falling short holds the target. The only
-  planned drop is a deliberate step back of about 10%, after three sessions at one weight
-  without improving, or three misses in a row of the same target.
+- **The plan never lowers itself after a bad day.** Falling short holds the target. It steps
+  back about 10% after three sessions at one weight without improving, or three misses in a row
+  of the same target. Choose a lighter weight two sessions running (say, after a break) and it
+  starts again from there, adding weight after one session at the top while you climb back.
 - **Outliers are capped.** One exercise counts at most ±25% in a muscle's or a tip's average, so a
   new exercise's early jump (e.g. +110%) can't dominate.
 - **Accessibility:** status colours differ in lightness for colour-blind users and always come

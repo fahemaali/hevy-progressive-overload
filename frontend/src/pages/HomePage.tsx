@@ -70,7 +70,7 @@ function Legend() {
       ))}
       <li>
         <span className={styles.swatch} style={{ background: 'var(--map-trained)' }} />
-        Trained, no verdict yet
+        Trained
       </li>
       <li>
         <span className={`${styles.swatch} ${styles.stripes}`} />

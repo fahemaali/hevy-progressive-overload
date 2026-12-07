@@ -87,13 +87,7 @@ describe('body map page', () => {
       within(legend)
         .getAllByRole('listitem')
         .map((li) => li.textContent),
-    ).toEqual([
-      'Progressing',
-      'Not progressing',
-      'Declining',
-      'Trained, no verdict yet',
-      'Not trained in 3+ weeks',
-    ])
+    ).toEqual(['Progressing', 'Not progressing', 'Declining', 'Trained', 'Not trained in 3+ weeks'])
   })
 
   it('explains when the data is not available', async () => {

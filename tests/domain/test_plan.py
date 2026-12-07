@@ -1,4 +1,4 @@
-"""Double progression with 2-for-2 confirmation, and the stall rule."""
+"""Double progression with 2-for-2 confirmation, the stall rule, and choosing a lighter weight."""
 
 from itertools import pairwise
 
@@ -11,6 +11,7 @@ from backend.domain.targets import Target
 from tests.domain.helpers import hold, lift, template, weekly
 
 BARBELL = template(equipment="barbell")  # 2.5 kg increments
+MACHINE = template(equipment="machine")  # 5 kg steps
 
 
 def sets(weight: float | None, *reps: int) -> tuple[LoggedSet, ...]:
@@ -253,10 +254,62 @@ def test_targets_never_go_down_except_a_stall_step_back(weights: list[float]) ->
         )
 
 
+# --- Choosing a lighter weight -------------------------------------------------------
+
+
+# Like the leg press after a month off: 70 × 12 twice set a 75 × 8 target, then 60 kg.
+BEFORE_THE_BREAK = (sets(70, 12, 12, 12), sets(70, 12, 12, 12))
+
+
+def test_one_lighter_session_still_holds_the_target() -> None:
+    plan = plan_after(*BEFORE_THE_BREAK, sets(60, 10, 10, 10), t=MACHINE)
+    assert plan.step is PlanStep.CATCH_UP
+    assert plan.today == target(75, 8)
+
+
+def test_two_sessions_at_one_lighter_weight_restart_the_plan_from_there() -> None:
+    plan = plan_after(*BEFORE_THE_BREAK, sets(60, 10, 10, 10), sets(60, 11, 11, 11), t=MACHINE)
+    assert plan.step is PlanStep.BUILDING
+    assert plan.today == target(60, 12)  # one more rep at your new weight, not 75 × 8
+
+
+def test_the_restarted_plan_judges_the_next_session_against_the_new_weight() -> None:
+    progress = analyse_exercise(
+        MACHINE,
+        weekly(*BEFORE_THE_BREAK, sets(60, 10, 10, 10), sets(60, 11, 11, 11), sets(60, 12, 12, 12)),
+    )
+    rp = progress.default_range
+    assert rp is not None
+    assert rp.results[-1].target == target(60, 12)
+    assert rp.results[-1].hit_target
+
+
+def test_climbing_back_adds_weight_after_one_session_at_the_top() -> None:
+    # 60 × 12 on every set, below the 70 kg lifted before: no need to repeat it.
+    plan = plan_after(
+        *BEFORE_THE_BREAK,
+        sets(60, 10, 10, 10),
+        sets(60, 11, 11, 11),
+        sets(60, 12, 12, 12),
+        t=MACHINE,
+    )
+    assert plan.step is PlanStep.ADD_WEIGHT
+    assert plan.today == target(65, 8)
+
+
+def test_a_new_best_weight_still_needs_the_top_twice() -> None:
+    plan = plan_after(sets(70, 11, 11, 11), sets(70, 12, 12, 12), t=MACHINE)
+    assert plan.step is PlanStep.CONFIRM
+
+
+def test_assisted_two_sessions_with_more_assistance_restart_the_plan() -> None:
+    assisted = template(type_="bodyweight_assisted", equipment="machine")
+    plan = plan_after(sets(25, 8), sets(30, 8), sets(30, 9), t=assisted)  # target was 25 × 9
+    assert plan.step is PlanStep.BUILDING
+    assert plan.today == target(30, 10)
+
+
 # --- Stuck chasing one target -------------------------------------------------------
-
-
-MACHINE = template(equipment="machine")  # 5 kg steps
 
 
 def test_three_misses_of_the_same_target_step_back_from_it() -> None:

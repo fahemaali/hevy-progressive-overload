@@ -136,8 +136,10 @@ export function AboutPage() {
           </li>
           <li>
             <strong>The plan never lowers itself after a bad day.</strong> Falling short holds the
-            target. The only planned drop is a deliberate step back of about 10%, after three
-            sessions at one weight without improving, or three misses in a row of the same target.
+            target. It steps back about 10% after three sessions at one weight without improving, or
+            three misses in a row of the same target. Choose a lighter weight two sessions running
+            (say, after a break) and it starts again from there, adding weight after one session at
+            the top while you climb back.
           </li>
           <li>
             <strong>Outliers are capped.</strong> One exercise counts at most ±25% in a muscle's or

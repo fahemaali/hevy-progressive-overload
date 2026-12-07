@@ -45,8 +45,37 @@ function groupFor(regionId: string): string | null {
   return null
 }
 
-function toRegions(muscles: readonly { id: string; path: string }[]): Region[] {
-  return muscles.map((m) => ({ id: m.id, path: m.path, group: groupFor(m.id) }))
+interface Shape {
+  id: string
+  path: string
+}
+
+/**
+ * The package draws each shin as one shape in two parts. The inner part is the calf
+ * as seen from the front, so it's split off as its own `calves-` shape; the outer part
+ * (the shin muscle, which Hevy doesn't track) stays part of the figure.
+ */
+export function splitShin(shape: Shape): Shape[] {
+  if (!shape.id.startsWith('tibialis-anterior-')) return [shape]
+  const parts = shape.path.split(/(?<=z)\s+(?=m)/)
+  const start = /^m\s*(-?[\d.]+),(-?[\d.]+)/
+  const first = parts[0]?.match(start)
+  const second = parts[1]?.match(start)
+  if (parts.length !== 2 || !first || !second) return [shape]
+  // The outer part's start is relative to the inner part's; make it absolute (a path's
+  // opening "m" is read as absolute), keeping the rest of its relative moves as they are.
+  const x = Number(first[1]) + Number(second[1])
+  const y = Number(first[2]) + Number(second[2])
+  const outer = `m ${x},${y}${parts[1]!.slice(second[0].length)}`
+  const side = shape.id.slice('tibialis-anterior-'.length)
+  return [
+    { id: `calves-front-${side}`, path: parts[0]! },
+    { id: shape.id, path: outer },
+  ]
+}
+
+function toRegions(muscles: readonly Shape[]): Region[] {
+  return muscles.flatMap(splitShin).map((m) => ({ id: m.id, path: m.path, group: groupFor(m.id) }))
 }
 
 export const REGIONS: Record<View, Region[]> = {
