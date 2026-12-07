@@ -5,13 +5,17 @@ from dataclasses import dataclass
 from backend.domain.metrics import TrackingMode, epley_e1rm
 from backend.domain.sessions import SessionSummary
 
+# Every target asks for this many sets, however many were done last time: it's what
+# you actually do (single-arm and per-side exercises included), so the plan says so.
+PLANNED_SETS = 3
+
 
 @dataclass(frozen=True)
 class Target:
     weight_kg: float | None = None
     reps: int | None = None
     duration_seconds: int | None = None
-    sets: int = 1
+    sets: int = PLANNED_SETS
 
 
 def target_score(mode: TrackingMode, target: Target) -> float:

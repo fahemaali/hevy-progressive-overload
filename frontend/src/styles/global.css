@@ -36,8 +36,10 @@
   --not-progressing: #df8f00;
   --declining: #d33333;
 
-  /* The figure, and muscles with nothing to report, share one colour (as in Hevy). */
+  /* The figure, and muscles never trained, share one colour (as in Hevy). */
   --map-figure: #e6dfd2;
+  /* Trained, but with no verdict: a pale green, so you can see the work was done. */
+  --map-trained: #c2e0bf;
   --map-outline: var(--surface);
 
   /* Chart lines: you in teal; the plan a faint grey dash in the background. */
